@@ -5,11 +5,13 @@
 | Läsa laborationsinstruktioner | Klart |
 | Upprätta projektplan | Klart |
 | Upprätta undervisningsplan | Klart|
-| Inventera befintlig miljö | |
+| Inventera befintlig miljö | Klart |
 | Skapa Git-repo | Klart|
-| Skapa dokumentationsstruktur |  |
-| Planera nätverksarkitektur |  |
-| Skapa tre VM manuellt |  |
+| Skapa dokumentationsstruktur | Pågår |
+| Planera nätverksarkitektur | Pågår |
+| Skapa tre VM manuellt | Klart |
+| Konfigurera och verifiera nätverk | |
+| Kontrollera klonernas systemidentiteter | |
 | Konfigurera NFS manuellt |  |
 | Verifiera fildelning |  |
 | Skapa Vagrantfile |  |
