@@ -253,7 +253,97 @@ sedan skapades och aktiverades serverns nätverksprofil, och jag använde macen 
 | corpit-client1 | 192.168.57.21/24 |
 | corpit-client2 | 192.168.57.22/24 |
 
+### Fjärradministration via SSH
+
+För att förenkla administrationen av NFS-servern upprättades en SSH-anslutning från värddatorn (Mac) via Host-only-nätverket:
+```bash
+ssh jdossel@192.168.57.20
+```
+Serverns SSH-fingeravtryck kontrollerades före anslutningen. Efter inloggning verifierades serverns identitet med kommandot hostname.
+För smidig hantering skapade jag även SSH-anslutning till klienterna.
 ## 5. Konfiguration av NFS-server
+### Rensa ärvd NFS-konfiguration
+* nfs-utils var redan  installerat.
+* En ärvd NFS-montering identifierades i /etc/fstab.
+* Automount stoppades, en säkerhetskopia skapades och den gamla posten avlägsnades.
+* Konfigurationen verifierades med sudo findmnt --verify.
+### Användargrupp
+
+Gruppen `nfsusers` med GID 2000 hade ärvts vid kloningen.
+Gruppen återanvändes och döptes om till `nfsshare` för att
+följa lärarens namnkonvention.
+
+```bash
+sudo groupmod -n nfsshare nfsusers
+```
+Sedan skapades och konfigurerades den delade foldern.
+```bash
+sudo mkdir -p /srv/nfs/shared
+```
+Vi tilldelar ägarskap så att gruppen nfsshare kommer åt den.
+```bash
+sudo chown root:nfsshare /srv/nfs/shared
+```
+Vi tilldelar rättigheterna. 
+| Position          | Värde | Betydelse                 |
+| :---------------- | :---- | :------------------------ |
+| Specialbehörighet | 2     | Setgid                    |
+| Ägare             | 7     | Läsa, skriva och exekvera |
+| Grupp             | 7     | Läsa, skriva och exekvera |
+| Övriga            | 7     | Ingen åtkomst             |
+```bash
+sudo chmod 2770 /srv/nfs/shared
+```
+För att göra även nya filer skrivbara för gruppen konfigurerar vi ACL för att styra filbehörigheter med detaljerat än chmod.
+Först öppnar vi foldern för gruppen i allmänhet. 
+```bash
+sudo setfacl -m g:nfsshare:rwx /srv/nfs/shared
+```
+Sedan säkerställer vi att nya objekt ärver gruppens behörigheter.
+```bash
+sudo setfacl -d -m g:nfsshare:rwx /srv/nfs/shared
+```
+Efter detta editerar vi serverns etc/exports som styr vilka kataloger som delas ut, vilka klienter som får ansluta och vilka exportalternativ som gäller.
+```text
+/srv/nfs/shared 192.168.57.21(rw,sync,no_subtree_check) 192.168.57.22(rw,sync,no_subtree_check)
+```
+| Parameter        | Funktion                                                                       |
+| :--------------- | :----------------------------------------------------------------------------- |
+| /srv/nfs/shared  | Katalogen som exporteras.                                                      |
+| 192.168.57.21    | Tillåter klient 1.                                                             |
+| 192.168.57.22    | Tillåter klient 2.                                                             |
+| rw               | Tillåter läsning och skrivning, förutsatt tillräckliga filbehörigheter.        |
+| sync             | Servern bekräftar skrivningar först när ändringarna lagrats beständigt.        |
+| no_subtree_check | Inaktiverar kontrollen av att filer ligger inom det exporterade katalogträdet. |
+
+Vi startar sedan tjänsten.
+```bash
+sudo systemctl enable --now nfs-server
+```
+| Parameter  | Funktion                                                      |
+| :--------- | :------------------------------------------------------------ |
+| systemctl  | Hanterar systemd-tjänster.                                    |
+| enable     | Konfigurerar tjänsten att starta automatiskt vid systemstart. |
+| --now      | Startar även tjänsten omedelbart.                             |
+| nfs-server | Tjänsten som ska hanteras.                                    |
+
+Efter detta kör vi programmet eexportfs för att läsa in export-, eller delnings-, inställningarna.
+```bash
+ sudo exportfs -ra
+ ```
+
+ ### Brandvägg
+Vi måste ställa in serverns brandvägg så att den tillåter fildelningen.
+```bash
+sudo firewall-cmd --permanent --add-service=nfs
+```
+I korthet öppnar jag med root-behörighet kommandot ovan för att permanent öppna brandväggen för NFS.
+
+Vi har nu tre separata behörighetsnivåer:
+| Nivå      | Konfiguration | Fråga som besvaras                                 |
+| :-------- | :------------ | :------------------------------------------------- |
+| Brandvägg | firewalld     | Får nätverkstrafiken komma fram till NFS-tjänsten? |
+| NFS       | /etc/exports  | Vilka klienter får montera katalogen?              |
 
 ## 6. Konfiguration av NFS-klienter
 
