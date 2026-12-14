@@ -346,7 +346,7 @@ Och kollar att den är permanent
 ```bash
 sudo firewall-cmd --permanent --query-service=nfs
 ```
-´´´text
+```text
 yes
 ```
 
