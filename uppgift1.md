@@ -246,7 +246,7 @@ Servern hade ärvt ursprungsmaskinens värdnamn, vilket ändrades med följande 
 ```bash
 sudo hostnamectl set-hostname corpit-nfs
 ```
-sedan skapades och aktiverades serverns nätverksprofil, och jag använde macen för att pinga servern för att se att konfigurationen fungerar. Efter lyckat test upprepades proceduren på klienterna.
+Sedan skapades och aktiverades serverns nätverksprofil med hjälp av nmcli, där en statisk IP-adress tilldelades nätverksgränssnittet. Jag använde därefter Macen för att pinga servern och verifiera att konfigurationen fungerade. Efter lyckat test upprepades proceduren på klienterna.
 | Värdnamn | Statisk IP-adress |
 |---|---|
 | corpit-nfs | 192.168.57.20/24 |
@@ -290,11 +290,11 @@ Vi tilldelar rättigheterna.
 | Specialbehörighet | 2     | Setgid                    |
 | Ägare             | 7     | Läsa, skriva och exekvera |
 | Grupp             | 7     | Läsa, skriva och exekvera |
-| Övriga            | 7     | Ingen åtkomst             |
+| Övriga            | 0     | Ingen åtkomst             |
 ```bash
 sudo chmod 2770 /srv/nfs/shared
 ```
-För att göra även nya filer skrivbara för gruppen konfigurerar vi ACL för att styra filbehörigheter med detaljerat än chmod.
+För att göra även nya filer skrivbara för gruppen konfigurerar vi ACL för att styra filbehörigheter mer detaljerat än chmod.
 Först öppnar vi foldern för gruppen i allmänhet. 
 ```bash
 sudo setfacl -m g:nfsshare:rwx /srv/nfs/shared
@@ -327,7 +327,7 @@ sudo systemctl enable --now nfs-server
 | --now      | Startar även tjänsten omedelbart.                             |
 | nfs-server | Tjänsten som ska hanteras.                                    |
 
-Efter detta kör vi programmet eexportfs för att läsa in export-, eller delnings-, inställningarna.
+Efter detta kör vi programmet exportfs för att läsa in export-, eller delnings-, inställningarna.
 ```bash
  sudo exportfs -ra
  ```
@@ -338,12 +338,26 @@ Vi måste ställa in serverns brandvägg så att den tillåter fildelningen.
 sudo firewall-cmd --permanent --add-service=nfs
 ```
 I korthet öppnar jag med root-behörighet kommandot ovan för att permanent öppna brandväggen för NFS.
+Laddar sedan om den för att akrivera regeln.
+```bash
+sudo firewall-cmd --reload
+```
+Och kollar att den är permanent
+```bash
+sudo firewall-cmd --permanent --query-service=nfs
+```
+´´´text
+yes
+```
+
+
 
 Vi har nu tre separata behörighetsnivåer:
-| Nivå      | Konfiguration | Fråga som besvaras                                 |
-| :-------- | :------------ | :------------------------------------------------- |
-| Brandvägg | firewalld     | Får nätverkstrafiken komma fram till NFS-tjänsten? |
-| NFS       | /etc/exports  | Vilka klienter får montera katalogen?              |
+| Nivå      | Konfiguration     | Fråga som besvaras                                 |
+| :-------- | :---------------- | :------------------------------------------------- |
+| Brandvägg | firewalld         | Får nätverkstrafiken komma fram till NFS-tjänsten? |
+| NFS       | /etc/exports      | Vilka klienter får montera katalogen?              |
+| Filsystem | chmod, chown, ACL | Vad får användarna göra med katalogen och filerna? |
 
 ## 6. Konfiguration av NFS-klienter
 
