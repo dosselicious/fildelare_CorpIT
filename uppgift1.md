@@ -361,4 +361,80 @@ Vi har nu tre separata behörighetsnivåer:
 
 ## 6. Konfiguration av NFS-klienter
 
+Båda klienterna hade ärvt samma NFS-konfiguration som servern.
+Den gamla monteringen avlägsnades och gruppen `nfsusers` döptes
+om till `nfsshare`, med bibehållet GID 2000.
+
+### Montering
+
+På båda klienterna skapades en monteringspunkt.
+
+```bash
+sudo mkdir -p /mnt/nfs_shared
+```
+
+Därefter monterades serverns delade katalog.
+
+```bash
+sudo mount -t nfs 192.168.57.20:/srv/nfs/shared /mnt/nfs_shared
+```
+
+Monteringen verifierades med `findmnt`, som även visade att
+NFS version 4.2 används.
+
+### Permanent montering
+
+För att automatiskt montera katalogen vid systemstart
+lades följande rad till i `/etc/fstab`.
+
+```text
+192.168.57.20:/srv/nfs/shared /mnt/nfs_shared nfs defaults,_netdev 0 0
+```
+
+Konfigurationen verifierades med:
+
+```bash
+sudo systemctl daemon-reload
+sudo findmnt --verify
+```
+
+På klient 2 upptäcktes ett syntaxfel i `/etc/fstab`.
+Felet korrigerades och konfigurationen verifierades på nytt.
+
 ## 7. Verifiering av fildelning
+
+### Skapa och flytta filer
+
+På samtliga tre maskiner skapades en fil direkt i den delade
+katalogen och ytterligare en fil som flyttades dit från
+användarens hemkatalog.
+
+Därefter kontrollerades filernas innehåll, ägarskap och
+behörigheter med `ls -l`, `cat` och `getfacl`.
+
+| Test | Server | Klient 1 | Klient 2 |
+|---|:---:|:---:|:---:|
+| Skapa fil | OK | OK | OK |
+| Flytta fil | OK | OK | OK |
+| Läsa samtliga sex filer | OK | OK | OK |
+
+Filer som skapades direkt i katalogen ärvde gruppen
+`nfsshare` och behörigheten 660. De flyttade filerna
+behöll däremot gruppen `jdossel` och behörigheten 644.
+
+### Verifiering efter omstart
+
+Som avslutande kvalitetssäkring startades samtliga
+tre maskiner om.
+
+| Kontrollpunkt | Resultat |
+|---|---|
+| NFS-tjänsten startar automatiskt | OK |
+| Exportkonfigurationen bevarad | OK |
+| Brandväggsregeln aktiv | OK |
+| Automatisk montering på klient 1 | OK |
+| Automatisk montering på klient 2 | OK |
+| Samtliga sex filer bevarade | OK |
+
+Den manuella NFS-konfigurationen är därmed färdig
+och verifierad.

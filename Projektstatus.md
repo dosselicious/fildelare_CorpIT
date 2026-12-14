@@ -7,13 +7,13 @@
 | Upprätta undervisningsplan | Klart|
 | Inventera befintlig miljö | Klart |
 | Skapa Git-repo | Klart|
-| Skapa dokumentationsstruktur | Pågår |
-| Planera nätverksarkitektur | Pågår |
+| Skapa dokumentationsstruktur | Klart |
+| Planera nätverksarkitektur | Klart |
 | Skapa tre VM manuellt | Klart |
-| Konfigurera och verifiera nätverk | |
-| Kontrollera klonernas systemidentiteter | |
-| Konfigurera NFS manuellt |  |
-| Verifiera fildelning |  |
+| Konfigurera och verifiera nätverk | Klart |
+| Kontrollera klonernas systemidentiteter | Klart |
+| Konfigurera NFS manuellt | Klart |
+| Verifiera fildelning | Klart |
 | Skapa Vagrantfile |  |
 | Verifiera Vagrant-miljö |  |
 | Lära oss Ansible |  |
