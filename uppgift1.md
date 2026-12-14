@@ -23,7 +23,7 @@ id       name           provider   state    directory
 ```7fb471c  nfs-server-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux_intermediate_course/10_vagrant 
 1ae6118  nfs-client-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux_intermediate_course/10_vagrant 
 9eb761c  nfs-server-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux2_code_alongs/10_vagrant        
-2a36b54  nfs-client-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux2_code_alongs/10_vagrant    ```    
+2a36b54  nfs-client-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux2_code_alongs/10_vagrant      
  
 The above shows information about all known Vagrant environments
 on this machine. This data is cached and may not be completely
@@ -36,17 +36,17 @@ Vagrant commands from any directory. For example:
 vagrant destroy 7fb471c
 vagrant destroy 1ae6118
 vagrant destroy 9eb761c
-vagrant destroy 2a36b54
+vagrant destroy 2a36b54```
 
 ## 3. Kloning av virtuella maskiner
-jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage clonevm "Oracle Linux" \
+```jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage clonevm "Oracle Linux" \
   --name="corpit-nfs" \
   --basefolder="$HOME/VirtualBox VMs/CorpIT" \
   --mode=machine \
   --register
 0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
 Machine has been successfully cloned as "corpit-nfs"
-jensdossel@Dossel-M5-Pro fildelare_CorpIT % 
+
 
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage showvminfo "corpit-nfs" | grep -E "^(Name:|UUID:|Config file:|Memory size:|Number of CPUs:|State:|NIC [12]:)"
 Name:                        corpit-nfs
@@ -63,7 +63,7 @@ jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage modifyvm "corpit-nfs" \
   --cpus=1
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage showvminfo "corpit-nfs" | grep -E "^(Memory size:|Number of CPUs:)"
 Memory size:                 2048MB
-Number of CPUs:              1
+Number of CPUs:              1```
 
 
 ## 4. Nätverkskonfiguration
