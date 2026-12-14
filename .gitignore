@@ -1,0 +1,22 @@
+# Vagrant
+.vagrant/
+
+# Environment variables
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# Vim
+*.swp
+*.swo
+
+# Local file history
+.history/
+
+# Virtual machine files
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
