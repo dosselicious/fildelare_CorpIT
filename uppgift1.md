@@ -90,7 +90,66 @@ jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage showvminfo "corpit-nfs" |
 Memory size:                 2048MB
 Number of CPUs:              1
 ```
+Därefter klonar jag den nya maskinen och skapar första klienten.
+```bash
+VBoxManage clonevm "corpit-nfs" \
+  --name="corpit-client1" \
+  --basefolder="$HOME/VirtualBox VMs/CorpIT" \
+  --mode=machine \
+  --register
+  ```
+  ```text
+  0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Machine has been successfully cloned as "corpit-client1"
+```
+Ställer därefter ned minnet.
+```bash
+VBoxManage modifyvm "corpit-client1" --memory=1024
+```
+Och skapar sedan den andra klienten genom att klona den korrekt konfigurerade första.
+```bash
+VBoxManage clonevm "corpit-client1" \
+  --name="corpit-client2" \
+  --basefolder="$HOME/VirtualBox VMs/CorpIT" \
+  --mode=machine \
+  --register
+  ```
+  ```text
+  0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Machine has been successfully cloned as "corpit-client2"
+```
+Kontrollerar sedan maskinerna med en for-loop för att få samtligas information på en gång.
+```bash
+for vm in corpit-nfs corpit-client1 corpit-client2; do
+  VBoxManage showvminfo "$vm" | grep -E "^(Name:|UUID:|Memory size:|Number of CPUs:|State:|NIC [12]:)"
+  echo
+done
+```
+```text
+Name:                        corpit-nfs
+UUID:                        15c556fc-39fc-40b8-a5a5-0b592170ebc9
+Memory size:                 2048MB
+Number of CPUs:              1
+State:                       powered off (since 2026-12-07T15:35:24.000000000)
+NIC 1:                       MAC: 080027F9C3F8, Attachment: Bridged Interface 'en8: AX88179B', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2:                       disabled
 
+Name:                        corpit-client1
+UUID:                        18bcf710-159a-43be-98fd-a7199c0564bd
+Memory size:                 1024MB
+Number of CPUs:              1
+State:                       powered off (since 2026-12-07T15:35:24.000000000)
+NIC 1:                       MAC: 080027FBBF30, Attachment: Bridged Interface 'en8: AX88179B', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2:                       disabled
+
+Name:                        corpit-client2
+UUID:                        67c2d28c-082b-4c63-a484-520fa442a817
+Memory size:                 1024MB
+Number of CPUs:              1
+State:                       powered off (since 2026-12-07T15:35:24.000000000)
+NIC 1:                       MAC: 080027DF2227, Attachment: Bridged Interface 'en8: AX88179B', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2:                       disabled
+```
 
 ## 4. Nätverkskonfiguration
 
