@@ -152,7 +152,7 @@ NIC 2:                       disabled
 ```
 
 ## 4. Nätverkskonfiguration
-De klonade maskinerna har ärvt ursprungsmaskinens nätverkskonfiguration, Bridged, vilket innebär att de ansluts direkt till det fysiska närverket via värddatorns nätverkskort och tilldelas då egna ip-adresser. 
+De klonade maskinerna har ärvt ursprungsmaskinens nätverkskonfiguration, Bridged, vilket innebär att de ansluts direkt till det fysiska nätverket via värddatorns nätverkskort och tilldelas då egna ip-adresser. 
 
 Genom att istället växla till NAT minskar vi beroendet av det fysiska nätverket och risken för adresskonflikter vid byte av nätverksmiljö. Vi behåller samtidigt möjligheten att kommunicera med internet.
 
@@ -206,6 +206,7 @@ UpperIP:         192.168.57.254
 VBoxNetworkName: hostonly-corpit-net
 ```
 Sedan skapar vi det andra virtuella nätverkskortet per maskin för den interna kommunikationen.
+I enlighet med lärarens instruktioner för ARM-baserade Macar väljer vi Virtio för det andra nätverkskortet. Virtio är ett paravirtualiserat nätverksgränssnitt som minskar behovet av hårdvaruemulering. Genom att använda Virtio redan i den manuella konfigurationen eftersträvar vi även en enhetlig nätverksarkitektur inför den kommande automatiseringen med Vagrant och Ansible.
 ```bash
 for vm in corpit-nfs corpit-client1 corpit-client2; do
   VBoxManage modifyvm "$vm" \
@@ -236,6 +237,21 @@ NIC 1:                       MAC: 080027DF2227, Attachment: NAT, Cable connected
 NIC 2:                       MAC: 0800270EE268, Attachment: Host Only Network 'corpit-net', Cable connected: on, Trace: off (file: none), Type: virtio, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
 ```
 Samtliga maskiner har nu, på pappret, korrekt nätverkskonfiguration. Nu återstår att testa att starta upp dem och kontrollera.
+
+Efter uppstart av servern konstaterades att båda nätverkskorten identifierats korrekt av Oracle Linux. NAT-gränssnittet enp0s8 hade automatiskt tilldelats en IP-adress via DHCP, medan Host-only-gränssnittet enp0s9 ännu saknade IP-konfiguration.
+
+*Jag märkte här att dokumentationen riskerar att bli extremt omfattande, och kommer framöver försöka sammanfatta utan att förlora kontext...*
+
+Servern hade ärvt ursprungsmaskinens värdnamn, vilket ändrades med följande kommando:
+```bash
+sudo hostnamectl set-hostname corpit-nfs
+```
+sedan skapades och aktiverades serverns nätverksprofil, och jag använde macen för att pinga servern för att se att konfigurationen fungerar. Efter lyckat test upprepades proceduren på klienterna.
+| Värdnamn | Statisk IP-adress |
+|---|---|
+| corpit-nfs | 192.168.57.20/24 |
+| corpit-client1 | 192.168.57.21/24 |
+| corpit-client2 | 192.168.57.22/24 |
 
 ## 5. Konfiguration av NFS-server
 
