@@ -5,7 +5,7 @@ Jag började med att inventera miljön, och eftersom jag redan skapat ett par vi
 
 
 ## 1. Inventering av befintlig miljö
-```
+```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage list vms
 "Oracle Linux" {bf0fdf5d-0d96-421c-91a7-9863cca0f6ca}
 "oracle_linux_nfs_server" {fb63896c-a2c2-4294-ad42-8bcb8b2ef203}
@@ -17,12 +17,12 @@ jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage list vms
 
 
 ## 2. Planering av infrastruktur
-Jag tänker klona Oracle Linux, och rensa bort de tidigare vargrant-maskinerna.
-
-jensdossel@Dossel-M5-Pro fildelare_CorpIT % vagrant global-status
-id       name           provider   state    directory                                                                   
+Jag tänker klona Oracle Linux, och rensa bort de tidigare Vagrant-maskinerna.
+                                                           
 ------------------------------------------------------------------------------------------------------------------------
-```
+```text
+jensdossel@Dossel-M5-Pro fildelare_CorpIT % vagrant global-status
+id       name           provider   state    directory        
 7fb471c  nfs-server-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux_intermediate_course/10_vagrant 
 1ae6118  nfs-client-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux_intermediate_course/10_vagrant 
 9eb761c  nfs-server-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux2_code_alongs/10_vagrant        
@@ -35,7 +35,8 @@ entries). To interact with any of the machines, you can go to that
 directory and run Vagrant, or you can use the ID directly with
 Vagrant commands from any directory. For example:
 "vagrant destroy 1a2b3c4d"
-
+```
+```bash
 vagrant destroy 7fb471c
 vagrant destroy 1ae6118
 vagrant destroy 9eb761c
@@ -43,17 +44,22 @@ vagrant destroy 2a36b54
 ```
 
 ## 3. Kloning av virtuella maskiner
-```
+Jag klonar Oracle Linux och ger den namnet copit-nfs
+```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage clonevm "Oracle Linux" \
   --name="corpit-nfs" \
   --basefolder="$HOME/VirtualBox VMs/CorpIT" \
   --mode=machine \
   --register
+```
+```text
 0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
 Machine has been successfully cloned as "corpit-nfs"
-
-
+```
+```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage showvminfo "corpit-nfs" | grep -E "^(Name:|UUID:|Config file:|Memory size:|Number of CPUs:|State:|NIC [12]:)"
+```
+```text
 Name:                        corpit-nfs
 UUID:                        15c556fc-39fc-40b8-a5a5-0b592170ebc9
 Config file:                 /Users/jensdossel/VirtualBox VMs/CorpIT/corpit-nfs/corpit-nfs.vbox
@@ -62,11 +68,14 @@ Number of CPUs:              4
 State:                       powered off (since 2026-12-07T15:35:24.000000000)
 NIC 1:                       MAC: 080027F9C3F8, Attachment: Bridged Interface 'en8: AX88179B', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
 NIC 2:                       disabled
-
+```
+```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage modifyvm "corpit-nfs" \
   --memory=2048 \
   --cpus=1
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage showvminfo "corpit-nfs" | grep -E "^(Memory size:|Number of CPUs:)"
+```
+```text
 Memory size:                 2048MB
 Number of CPUs:              1
 ```
