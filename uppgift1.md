@@ -152,6 +152,90 @@ NIC 2:                       disabled
 ```
 
 ## 4. Nätverkskonfiguration
+De klonade maskinerna har ärvt ursprungsmaskinens nätverkskonfiguration, Bridged, vilket innebär att de ansluts direkt till det fysiska närverket via värddatorns nätverkskort och tilldelas då egna ip-adresser. 
+
+Genom att istället växla till NAT minskar vi beroendet av det fysiska nätverket och risken för adresskonflikter vid byte av nätverksmiljö. Vi behåller samtidigt möjligheten att kommunicera med internet.
+
+Vi lägger även till Host-only för intern kommunikation, där vi själva kan kontrollera den statiska IP-adresseringen för att uppfylla projektets krav på fildelning mellan maskinerna.
+
+Vi använder åter en For-loop för att ändra alla tre maskiner på en gång.
+```bash
+for vm in corpit-nfs corpit-client1 corpit-client2; do
+  VBoxManage modifyvm "$vm" --nic1=nat
+done
+```
+och kontrollerar
+```bash
+for vm in corpit-nfs corpit-client1 corpit-client2; do
+  VBoxManage showvminfo "$vm" | grep -E "^(Name:|NIC 1:)"
+  echo
+done
+```
+```text
+Name:                        corpit-nfs
+NIC 1:                       MAC: 080027F9C3F8, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+
+Name:                        corpit-client1
+NIC 1:                       MAC: 080027FBBF30, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+
+Name:                        corpit-client2
+NIC 1:                       MAC: 080027DF2227, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+```
+Efter att ha kontrollerat det befintliga nätverket, skapar vi ett Host-Only-nät för maskinernas interna kommunikation.
+Vi valde nätverket 192.168.57.0/24 för att undvika överlappning med befintliga fysiska nätverk och det virtuella nätverk som tidigare skapats av Vagrant.
+```bash
+VBoxManage hostonlynet add \
+  --name=corpit-net \
+  --netmask=255.255.255.0 \
+  --lower-ip=192.168.57.1 \
+  --upper-ip=192.168.57.254 \
+  --enable
+  ```
+  och kontrollerar
+  ```bash
+  VBoxManage list hostonlynets
+  ```
+  ```text
+Name:            corpit-net
+GUID:            4f02b977-7f94-4f46-bc91-9c8bbc43cc09
+
+State:           Enabled
+NetworkMask:     255.255.255.0
+LowerIP:         192.168.57.1
+UpperIP:         192.168.57.254
+VBoxNetworkName: hostonly-corpit-net
+```
+Sedan skapar vi det andra virtuella nätverkskortet per maskin för den interna kommunikationen.
+```bash
+for vm in corpit-nfs corpit-client1 corpit-client2; do
+  VBoxManage modifyvm "$vm" \
+    --nic2=hostonlynet \
+    --host-only-net2=corpit-net \
+    --nic-type2=virtio \
+    --cable-connected2=on
+done
+```
+och verifierar alla tre maskinerna med For-loopen
+```bash
+for vm in corpit-nfs corpit-client1 corpit-client2; do
+  VBoxManage showvminfo "$vm" | grep -E "^(Name:|NIC [12]:)"
+  echo
+done
+```
+```text
+Name:                        corpit-nfs
+NIC 1:                       MAC: 080027F9C3F8, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2:                       MAC: 080027C6AE13, Attachment: Host Only Network 'corpit-net', Cable connected: on, Trace: off (file: none), Type: virtio, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+
+Name:                        corpit-client1
+NIC 1:                       MAC: 080027FBBF30, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2:                       MAC: 08002778AE75, Attachment: Host Only Network 'corpit-net', Cable connected: on, Trace: off (file: none), Type: virtio, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+
+Name:                        corpit-client2
+NIC 1:                       MAC: 080027DF2227, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2:                       MAC: 0800270EE268, Attachment: Host Only Network 'corpit-net', Cable connected: on, Trace: off (file: none), Type: virtio, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+```
+Samtliga maskiner har nu, på pappret, korrekt nätverkskonfiguration. Nu återstår att testa att starta upp dem och kontrollera.
 
 ## 5. Konfiguration av NFS-server
 
