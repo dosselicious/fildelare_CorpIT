@@ -7,6 +7,8 @@ Jag började med att inventera miljön, och eftersom jag redan skapat ett par vi
 ## 1. Inventering av befintlig miljö
 ```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage list vms
+```
+```text
 "Oracle Linux" {bf0fdf5d-0d96-421c-91a7-9863cca0f6ca}
 "oracle_linux_nfs_server" {fb63896c-a2c2-4294-ad42-8bcb8b2ef203}
 "10_vagrant_nfs-server-iac_1796997326268_81868" {8cced9f4-ca4e-4c1f-8c58-b66d3d8d0401}
@@ -19,10 +21,13 @@ jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage list vms
 ## 2. Planering av infrastruktur
 Jag tänker klona Oracle Linux, och rensa bort de tidigare Vagrant-maskinerna.
                                                            
-------------------------------------------------------------------------------------------------------------------------
-```text
+
+```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % vagrant global-status
-id       name           provider   state    directory        
+```
+```text
+id       name           provider   state    directory   
+------------------------------------------------------------------------------------------------------------------------     
 7fb471c  nfs-server-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux_intermediate_course/10_vagrant 
 1ae6118  nfs-client-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux_intermediate_course/10_vagrant 
 9eb761c  nfs-server-iac virtualbox poweroff /Users/jensdossel/Desktop/Plugg/DBAD25/linux2_code_alongs/10_vagrant        
@@ -44,7 +49,7 @@ vagrant destroy 2a36b54
 ```
 
 ## 3. Kloning av virtuella maskiner
-Jag klonar Oracle Linux och ger den namnet copit-nfs
+Jag klonar Oracle Linux och ger den namnet corpit-nfs
 ```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage clonevm "Oracle Linux" \
   --name="corpit-nfs" \
