@@ -56,6 +56,8 @@ jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage clonevm "Oracle Linux" \
 0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
 Machine has been successfully cloned as "corpit-nfs"
 ```
+Jag kontrollerar minne och CPU.
+
 ```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage showvminfo "corpit-nfs" | grep -E "^(Name:|UUID:|Config file:|Memory size:|Number of CPUs:|State:|NIC [12]:)"
 ```
@@ -69,10 +71,14 @@ State:                       powered off (since 2026-12-07T15:35:24.000000000)
 NIC 1:                       MAC: 080027F9C3F8, Attachment: Bridged Interface 'en8: AX88179B', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
 NIC 2:                       disabled
 ```
+Jag ställer ner minne och CPU så att maskinen inte blir onödigt krävande.
 ```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage modifyvm "corpit-nfs" \
   --memory=2048 \
   --cpus=1
+  ```
+Kontrollerar:
+```bash
 jensdossel@Dossel-M5-Pro fildelare_CorpIT % VBoxManage showvminfo "corpit-nfs" | grep -E "^(Memory size:|Number of CPUs:)"
 ```
 ```text
