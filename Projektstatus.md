@@ -16,9 +16,9 @@
 | Verifiera fildelning | Klart |
 | Skapa Vagrantfile | Klart |
 | Verifiera Vagrant-miljö | Klart |
-| Lära oss Ansible |  |
-| Automatisera NFS |  |
-| Verifiera idempotens |  |
+| Lära oss Ansible | Klart |
+| Automatisera NFS | Klart |
+| Verifiera idempotens | Klart |
 | Konfigurera Samba |  |
 | Verifiera fildelning från Mac |  |
 | Granska dokumentation |  |
