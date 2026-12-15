@@ -20,3 +20,4 @@
 *.vmdk
 *.vbox
 *.vbox-prev
+~$*

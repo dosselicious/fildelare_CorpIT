@@ -19,9 +19,9 @@
 | Lära oss Ansible | Klart |
 | Automatisera NFS | Klart |
 | Verifiera idempotens | Klart |
-| Konfigurera Samba |  |
-| Verifiera fildelning från Mac |  |
-| Granska dokumentation |  |
+| Konfigurera Samba | Klart |
+| Verifiera fildelning från Mac | Klart |
+| Granska dokumentation | Klart |
 | Slutföra presentation |  |
 | Spela in video |  |
 | Granska mot VG-kriterier |  |
