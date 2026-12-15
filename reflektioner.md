@@ -53,3 +53,49 @@ verifiera att tjänster, nätverkskonfiguration och
 NFS-monteringar fungerade utan manuella ingrepp.
 
 En fungerande konfiguration bör även vara beständig.
+
+## Idempotens
+
+En viktig skillnad mellan traditionella shellskript och
+Ansibles tillståndsbaserade moduler är att Ansible kan
+kontrollera om det önskade tillståndet redan är uppfyllt.
+
+Det gör det möjligt att köra samma playbook upprepade
+gånger utan onödiga konfigurationsändringar.
+
+## Check mode
+
+Med --check kan jag undersöka vilka förändringar en
+playbook avser att genomföra innan den exekveras.
+
+Det är särskilt värdefullt vid administration av ett
+stort antal servrar.
+
+## SSH och säkerhet
+
+I labbmiljön valde jag att följa lärarens lösning och
+avaktivera strikt verifiering av SSH-värdnycklar.
+
+I en produktionsmiljö skulle jag istället verifiera
+och registrera respektive servers värdnyckel.
+
+## Villkorsstyrd exekvering
+
+Genom register och when kan Ansible anpassa exekveringen
+efter målmaskinens befintliga tillstånd.
+
+Kontrollen av firewalld visade också varför failed_when
+är användbart. En returkod som inte är 0 behöver inte
+innebära att något har gått fel i konfigurationsprocessen.
+
+## Verifiering och anpassning av playbook
+
+Trots att Ansible rapporterade en lyckad montering
+upptäcktes en varning vid verifieringen av fstab.
+
+Genom att komplettera playbooken med register, when
+och daemon_reload kan omläsning av systemd utföras
+automatiskt när monteringsmomentet förändrar systemet.
+
+Detta visar värdet av att verifiera systemets faktiska
+tillstånd även när Ansible rapporterar en lyckad körning.

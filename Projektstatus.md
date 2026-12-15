@@ -14,8 +14,8 @@
 | Kontrollera klonernas systemidentiteter | Klart |
 | Konfigurera NFS manuellt | Klart |
 | Verifiera fildelning | Klart |
-| Skapa Vagrantfile |  |
-| Verifiera Vagrant-miljö |  |
+| Skapa Vagrantfile | Klart |
+| Verifiera Vagrant-miljö | Klart |
 | Lära oss Ansible |  |
 | Automatisera NFS |  |
 | Verifiera idempotens |  |
