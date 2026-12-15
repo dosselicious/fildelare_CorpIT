@@ -99,3 +99,16 @@ automatiskt när monteringsmomentet förändrar systemet.
 
 Detta visar värdet av att verifiera systemets faktiska
 tillstånd även när Ansible rapporterar en lyckad körning.
+
+### SELinux och regressionstestning
+
+SELinux utgör ett ytterligare säkerhetslager utöver
+traditionella Linuxbehörigheter och ACL.
+
+Genom att använda en katalogspecifik säkerhetskontext
+kunde vi undvika att ge Samba generella undantag
+från säkerhetspolicyn.
+
+Regressionstestning genomfördes efter förändringen
+för att säkerställa att befintlig NFS-funktionalitet
+inte påverkades negativt.

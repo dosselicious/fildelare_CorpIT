@@ -1,0 +1,90 @@
+---
+- name: Configure Samba server
+  hosts: nfs_server
+  become: true
+
+  tasks:
+    - name: Install Samba and SELinux tools
+      ansible.builtin.dnf:
+        name:
+          - samba
+          - samba-client
+          - policycoreutils-python-utils
+        state: present
+
+    - name: Configure Samba
+      ansible.builtin.template:
+        src: templates/smb.conf.j2
+        dest: /etc/samba/smb.conf
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+        validate: "testparm -s %s"
+      notify: Reload Samba
+
+    - name: Configure persistent SELinux file context
+      community.general.sefcontext:
+        target: "{{ nfs_export_path }}(/.*)?"
+        setype: samba_share_t
+        state: present
+
+    - name: Apply SELinux file context
+      ansible.builtin.command:
+        cmd: "restorecon -Rv {{ nfs_export_path }}"
+      register: selinux_restore
+      changed_when: selinux_restore.stdout | length > 0
+
+    - name: Check if Samba user exists
+      ansible.builtin.command:
+        cmd: "pdbedit -L -u {{ samba_user }}"
+      register: samba_user_check
+      changed_when: false
+      failed_when: >
+        samba_user_check.rc != 0 and
+        not (
+          samba_user_check.rc == 255 and
+          'Username not found!' in
+          (samba_user_check.stdout ~ samba_user_check.stderr)
+        )
+
+    - name: Request Samba password
+      ansible.builtin.pause:
+        prompt: "Enter password for Samba user {{ samba_user }}"
+        echo: false
+      register: samba_password
+      no_log: true
+      when: samba_user_check.rc == 255
+
+    - name: Create Samba user
+      ansible.builtin.command:
+        cmd: "smbpasswd -s -a {{ samba_user }}"
+        stdin: "{{ samba_password.user_input }}\n{{ samba_password.user_input }}"
+      no_log: true
+      when: samba_user_check.rc == 255
+
+    - name: Enable and start Samba
+      ansible.builtin.service:
+        name: smb
+        state: started
+        enabled: true
+
+    - name: Check if firewalld is active
+      ansible.builtin.command: systemctl is-active firewalld
+      register: firewalld_state
+      changed_when: false
+      failed_when: false
+
+    - name: Open Samba in firewalld
+      ansible.posix.firewalld:
+        service: samba
+        permanent: true
+        immediate: true
+        state: enabled
+      when: firewalld_state.stdout == "active"
+
+  handlers:
+    - name: Reload Samba
+      ansible.builtin.service:
+        name: smb
+        state: reloaded

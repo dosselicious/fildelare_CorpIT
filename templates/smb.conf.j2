@@ -1,0 +1,21 @@
+[global]
+    workgroup = {{ samba_workgroup }}
+    server string = CorpIT File Server
+    security = user
+    passdb backend = tdbsam
+    server min protocol = SMB2
+    load printers = no
+    disable spoolss = yes
+
+[{{ samba_share_name }}]
+    comment = CorpIT Shared Files
+    path = {{ nfs_export_path }}
+    browseable = yes
+    read only = no
+    guest ok = no
+    valid users = @{{ nfs_group }}
+    inherit acls = yes
+    create mask = 0660
+    force create mode = 0660
+    directory mask = 0770
+    force directory mode = 2770
