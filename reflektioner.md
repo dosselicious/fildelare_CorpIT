@@ -18,6 +18,12 @@ På så sätt minskade jag antalet manuella konfigurationsmoment. Principen kan 
 
 *En potentiell nackdel med att klona befintliga maskiner är att man inte bara ärver önskvärda inställningar, utan även eventuella defekter, säkerhetsbrister och gamla konfigurationer. Ett fel i grundmaskinen riskerar därmed att fortplantas till samtliga kloner.*
 
+### SSH och kloning
+
+Vid kloningen återanvändes befintlig SSH-konfiguration, vilket förenklade administrationen av maskinerna.
+
+I en produktionsmiljö bör klonernas systemidentiteter och SSH-värdnycklar säkerställas som unika. I denna isolerade laborationsmiljö valde jag att avgränsa arbetet till den efterfrågade funktionaliteten.
+
 ## Automatisering och verifiering
 
 Genom att använda en for-loop kunde jag kontrollera samtliga virtuella maskiners konfiguration med ett enda kodblock. Det gjorde verifieringen mer enhetlig och minskade behovet av repetitiva kommandon.
