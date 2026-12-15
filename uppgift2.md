@@ -18,7 +18,7 @@ VirtualBox och Vagrant fanns sedan tidigare installerade på värdmaskinen.
 Samtliga maskiner konfigurerades med 1024 MB RAM, en CPU och två nätverkskort.
 
 | Maskin	| Roll	| Privat IP-adress |
-|--|--|
+|---|---|
 | corpit-nfs-iac |	NFS-server |	192.168.56.20 |
 | corpit-client1-iac |	NFS-klient	192.168.56.21 |
 | corpit-client2-iac |	NFS-klient |	192.168.56.22 |
