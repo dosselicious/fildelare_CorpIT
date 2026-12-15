@@ -67,7 +67,7 @@ Nätverkskommunikationen verifierades med ping och extern HTTPS-kommunikation me
 CPU- och minnestilldelningen verifierades även med VBoxManage showvminfo.
 
 | Kontroll | Server |	Klient 1 |	Klient 2 |
-|---|---|---|–––|
+|---|---|---|---|
 | Värdnamn	| OK	| OK	| OK |
 | IP-adress |	OK |	OK |	OK |
 | SSH |	OK | OK	| OK |
