@@ -129,3 +129,32 @@ verifierades därefter att:
 - Båda NFS-klienterna monterade den delade katalogen.
 - Samtliga tidigare skapade filer fanns kvar.
 - macOS kunde återansluta till Samba-resursen.
+
+## 4. Reproducerbarhetstest
+
+För att verifiera att vår IaC-lösning var reproducerbar raderades samtliga tre Vagrant-maskiner, inklusive deras virtuella diskar.
+
+Hela miljön återskapades därefter med följande kommandon:
+
+```bash
+vagrant destroy
+vagrant up
+ansible-playbook -i inventory.ini nfs.yml
+ansible-playbook -i inventory.ini samba.yml
+```
+
+Ingen manuell konfiguration utfördes i de virtuella maskinerna. Det enda interaktiva konfigurationsmomentet var inmatningen av Sambaanvändarens lösenord.
+
+## 4.1 Resultat
+
+* Samtliga virtuella maskiner återskapades.
+* Båda playbooks kördes utan fel.
+* Sambaanvändaren registrerades automatiskt.
+* Servern, båda Linuxklienterna och macOS kunde skapa filer i den gemensamma katalogen.
+* Båda Linuxklienterna kunde läsa samtliga testfiler.
+* Samtliga testfiler fick behörighet 0660 och gruppägarskap nfsshare.
+* SELinux kunde behållas i Enforcing-läge.
+
+## 4.2 Beständighet
+
+Efter omstart verifierades att NFS och Samba var aktiva, att båda Linuxklienterna hade monterat den gemensamma katalogen och att samtliga testfiler, filbehörigheter och SELinux-kontexter fanns kvar.

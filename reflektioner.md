@@ -112,3 +112,13 @@ från säkerhetspolicyn.
 Regressionstestning genomfördes efter förändringen
 för att säkerställa att befintlig NFS-funktionalitet
 inte påverkades negativt.
+
+## Infrastructure as Code och reproducerbarhet
+
+Genom att radera samtliga automatiskt konfigurerade virtuella maskiner och återskapa dem med Vagrant och Ansible kunde jag verifiera att lösningen inte var beroende av tidigare manuella konfigurationer.
+
+Detta illustrerar en av de stora fördelarna med Infrastructure as Code. Konfigurationsfilerna beskriver inte bara infrastrukturen utan kan också användas för att återskapa den.
+
+En fungerande miljö är inte nödvändigtvis en reproducerbar miljö. Genom att testa återskapning från grunden kunde jag verifiera båda egenskaperna.
+
+Idempotenstest och återanslutning via MacOs gick bra.
