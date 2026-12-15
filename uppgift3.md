@@ -260,18 +260,6 @@ maskiner kunde se och läsa samtliga filer.
 Även filernas gruppägarskap och behörigheter
 överensstämde med den avsedda konfigurationen.
 
-## 9. Omstartstest
-
-Servern och klienterna startades om med vagrant reload.
-
-Med findmnt verifierades att NFS-resursen monterades
-automatiskt på båda klienterna.
-
-Med cat verifierades att samtliga tidigare skapade
-filer och deras innehåll fortfarande var tillgängliga.
-
-Ingen ny konfiguration med Ansible behövdes.
-
 ## 8. Idempotenstest
 
 Hela playbooken exekverades på nytt mot den
@@ -287,3 +275,16 @@ var uppfyllda.
 Testet visade att playbooken kunde köras upprepade
 gånger utan att förändra en redan korrekt
 konfigurerad miljö.
+
+## 9. Omstartstest
+
+Servern och klienterna startades om med vagrant reload.
+
+Med findmnt verifierades att NFS-resursen monterades
+automatiskt på båda klienterna.
+
+Med cat verifierades att samtliga tidigare skapade
+filer och deras innehåll fortfarande var tillgängliga.
+
+Ingen ny konfiguration med Ansible behövdes.
+

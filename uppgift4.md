@@ -62,6 +62,12 @@ Registreringen verifierades med pdbedit -L.
 
 Genom att återanvända Linuxanvändaren och dess
 medlemskap i nfsshare kunde den befintliga
+behörighetsstrukturen användas även vid åtkomst
+via SMB.
+
+Samba hanterar autentiseringen separat från Linux,
+men använder Linuxanvändarens identitet vid
+åtkomst till filsystemet.
 
 ### 3.5 SELinux och brandvägg
 
@@ -117,6 +123,149 @@ och samtliga befintliga filer blev synliga i Finder.
 
 ![CorpIT i Finder](pics/smb_macos.png)
 
+### 3.8 Funktionstest mellan macOS och Linux
+
+En fil skapades med TextEdit på macOS och sparades
+i den gemensamma katalogen via SMB.
+
+Båda Linuxklienterna kunde läsa filen via NFS.
+Filer skapades därefter från båda Linuxklienterna
+och verifierades i Finder.
+
+#### 3.8.1 Filbehörigheter och ACL
+
+Vid kontroll av filen som skapats från macOS
+upptäcktes att gruppen endast hade läsbehörighet,
+trots katalogens default ACL.
+
+Samba-konfigurationen kompletterades därför med:
+
+    create mask = 0660
+    force create mode = 0660
+    directory mask = 0770
+    force directory mode = 2770
+
+Syftet var att skapa en enhetlig behörighetsstruktur
+oavsett vilket protokoll som användes för att skapa
+filer i den gemensamma katalogen.
+
+Vid det senare reproducerbarhetstestet verifierades
+att filer skapade via SMB och NFS fick samma
+filbehörigheter (0660) och gruppägarskap (nfsshare).
+
+### 3.9 Automatisering med Ansible
+
+Efter att den manuella Samba-konfigurationen
+verifierats automatiserades även denna med Ansible.
+
+En separat playbook skapades för Samba:
+
+- [samba.yml](samba.yml)
+
+Playbooken förutsätter att nfs.yml har körts först,
+eftersom den återanvänder den befintliga katalogen,
+användaren och gruppen.
+
+#### 3.9.1 Variabler och beroenden
+
+Befintliga NFS-variabler återanvändes och
+inventory.ini kompletterades med:
+
+| Variabel | Värde |
+|---|---|
+| samba_workgroup | CORPIT |
+| samba_share_name | CorpIT |
+| samba_user | vagrant |
+
+Projektets beroenden dokumenterades i
+[requirements.yml](requirements.yml).
+
+#### 3.9.2 Jinja2-mall
+
+Samba-konfigurationen flyttades till en
+[Jinja2-mall](templates/smb.conf.j2).
+
+Med modulen ansible.builtin.template genereras
+smb.conf med hjälp av variabler från inventory.ini.
+
+Konfigurationen valideras med testparm innan
+den installeras på servern.
+
+Genom backup: true säkerhetskopieras den tidigare
+konfigurationen när den ersätts.
+
+#### 3.9.3 Automatisering av SELinux
+
+Modulen community.general.sefcontext användes
+för att konfigurera den beständiga säkerhetstypen
+samba_share_t för den delade katalogen.
+
+Med restorecon tillämpas säkerhetskontexten
+på katalogen och dess innehåll.
+
+Genom register och changed_when rapporteras
+en förändring när restorecon rapporterar
+att säkerhetskontexter har ändrats.
+
+#### 3.9.4 Autentisering och lösenordshantering
+
+Med pdbedit kontrolleras om Sambaanvändaren
+redan finns registrerad.
+
+Vid testning konstaterades att kommandot
+returnerar returkod 255 och meddelandet
+"Username not found!" när användaren saknas.
+
+Med failed_when skiljs detta förväntade resultat
+från andra fel.
+
+Om användaren saknas efterfrågas ett lösenord
+med modulen ansible.builtin.pause.
+
+Parametrarna echo: false och no_log: true
+används för att skydda lösenordet vid inmatning
+och loggning.
+
+Användaren registreras därefter med smbpasswd.
+
+Om användaren redan finns hoppas båda dessa
+moment över.
+
+Inga Samba-lösenord lagras i Git-repot.
+
+#### 3.9.5 Tjänstehantering och handlers
+
+Samba aktiveras och startas med modulen
+ansible.builtin.service.
+
+En handler konfigurerades för att ladda om
+Samba när konfigurationsfilen förändras.
+
+Brandväggens status kontrolleras på samma sätt
+som i NFS-playbooken. Brandväggsregler tillämpas
+endast om firewalld är aktiv.
+
+### 3.10 Verifiering
+
+Playbooken verifierades genom upprepade körningar,
+funktionstest och omstart av infrastrukturen.
+
+#### 3.10.1 Idempotenstest
+
+Playbooken kördes på nytt med:
+```bash
+    ansible-playbook -i inventory.ini samba.yml
+```
+Ansible rapporterade changed=0 och failed=0.
+
+Registreringen av Sambaanvändaren och
+lösenordsinmatningen hoppades över eftersom
+användaren redan fanns registrerad.
+
+Testet visade att playbooken kunde köras
+upprepade gånger utan att förändra en redan
+korrekt konfigurerad miljö.
+
 ### 3.10.2 Beständighet
 
 Samtliga virtuella maskiner startades om med
@@ -158,3 +307,46 @@ Ingen manuell konfiguration utfördes i de virtuella maskinerna. Det enda intera
 ## 4.2 Beständighet
 
 Efter omstart verifierades att NFS och Samba var aktiva, att båda Linuxklienterna hade monterat den gemensamma katalogen och att samtliga testfiler, filbehörigheter och SELinux-kontexter fanns kvar.
+
+### 4.3 Idempotens efter återskapning
+
+Efter att hela infrastrukturen återskapats
+och funktionstestats kördes båda playbooks igen.
+```bash
+    ansible-playbook -i inventory.ini nfs.yml
+    ansible-playbook -i inventory.ini samba.yml
+```
+Samtliga maskiner rapporterade changed=0
+och failed=0.
+
+Även återanslutning från macOS verifierades
+efter omstart av infrastrukturen.
+
+## 5. Avgränsningar
+
+Lösningen är avsedd för en lokal laborationsmiljö.
+
+I en produktionsmiljö skulle ytterligare
+säkerhetsåtgärder behöva vidtas, bland annat
+avseende brandvägg, SSH-värdnyckelverifiering
+och individuell användarhantering.
+
+Brandväggskonfigurationen har inte testats med
+aktiv firewalld. Behörighetskontrollerna har
+genomförts med samma användaridentitet på
+samtliga system.
+
+## 6. LLM-användning
+
+Eftersom Samba inte behandlats under kursen
+användes ChatGPT som ett omfattande tekniskt
+och pedagogiskt stöd i denna uppgift.
+
+ChatGPT bistod med konfigurationsförslag,
+Ansible-kod, felsökning, förklaringar,
+testmetodik och dokumentation.
+
+Jag genomförde installationen, konfigurationen
+och verifieringen i min egen laborationsmiljö
+och undersökte löpande de tekniska begreppen
+och resultaten.

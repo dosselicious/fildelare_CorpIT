@@ -6,9 +6,9 @@ Vagrant.configure("2") do |config|
         vb.memory = 1024
         vb.cpus = 1
     end
-        config.vm.synced_folder ".", "/vagrant", disabled: true
+    config.vm.synced_folder ".", "/vagrant", disabled: true
 
-            config.vm.define "corpit-nfs-iac" do |s|
+    config.vm.define "corpit-nfs-iac" do |s|
         s.vm.hostname = "corpit-nfs-iac"
         s.vm.network "private_network", ip: "192.168.56.20"
 
