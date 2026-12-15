@@ -119,3 +119,4 @@
         name: vagrant
         groups: "{{ nfs_group }}"
         append: true
+        
