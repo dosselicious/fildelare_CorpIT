@@ -247,6 +247,26 @@ Servern hade ärvt ursprungsmaskinens värdnamn, vilket ändrades med följande 
 sudo hostnamectl set-hostname corpit-nfs
 ```
 Sedan skapades och aktiverades serverns nätverksprofil med hjälp av nmcli, där en statisk IP-adress tilldelades nätverksgränssnittet. Jag använde därefter Macen för att pinga servern och verifiera att konfigurationen fungerade. Efter lyckat test upprepades proceduren på klienterna.
+
+Exempel från klient 1:
+
+```bash
+nmcli device status
+
+sudo nmcli connection add \
+  type ethernet \
+  ifname enp0s9 \
+  con-name corpit-internal \
+  ipv4.method manual \
+  ipv4.addresses 192.168.57.21/24 \
+  ipv4.never-default yes \
+  ipv6.method disabled \
+  connection.autoconnect yes
+
+sudo nmcli connection up corpit-internal
+```
+
+På de andra maskinerna användes samma kommandon med respektive IP-adress.
 | Värdnamn | Statisk IP-adress |
 |---|---|
 | corpit-nfs | 192.168.57.20/24 |
@@ -421,6 +441,22 @@ behörigheter med `ls -l`, `cat` och `getfacl`.
 Filer som skapades direkt i katalogen ärvde gruppen
 `nfsshare` och behörigheten 660. De flyttade filerna
 behöll däremot gruppen `jdossel` och behörigheten 644.
+
+Användaren `jdossel` var redan medlem i gruppen sedan tidigare.
+Medlemskapet följde med vid kloningen och behölls när gruppen
+döptes om. Det kontrollerades med:
+
+```bash
+id jdossel
+```
+Filen `client1.txt` skapades på klient 1:
+
+![Filen på klient 1](pics/klientfil.png)
+
+Samma fil är tillgänglig på servern:
+
+![Samma fil på servern](pics/serverfil.png)
+
 
 ### Verifiering efter omstart
 

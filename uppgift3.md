@@ -24,6 +24,19 @@ maskinerna i två grupper:
 Ansible använder användaren vagrant och de privata
 SSH-nycklar som Vagrant genererat för respektive maskin.
 
+Till skillnad från lärarens inventory anges även vilken
+Python-tolk Ansible ska använda på maskinerna:
+
+```ini
+ansible_python_interpreter=/usr/bin/python3.12
+```
+
+Raden är valfri, eftersom Ansible kan hitta Python
+automatiskt. Med en fast sökväg används alltid samma
+version, och Ansibles varning om automatiskt vald
+Python-tolk undviks. Nackdelen är att sökvägen måste
+uppdateras om Python-versionen byts ut.
+
 Gruppindelningen verifierades med:
 ```bash
     ansible-inventory -i inventory.ini --graph
@@ -50,8 +63,16 @@ Samtliga maskiner svarade root.
 
 ## 4. Playbook
 
-Jag skapade [nfs.yml](nfs.yml) för att successivt bygga
-upp NFS-konfigurationen.
+Min playbook [nfs.yml](nfs.yml) bygger på
+[lärarens playbook](https://github.com/AIgineerAB/linux_intermediate_course/blob/main/11_ansible/nfs.yml)
+från kursrepot linux_intermediate_course.
+Jag byggde upp den successivt, ett moment i taget.
+
+Jag anpassade lärarens lösning genom att:
+
+- konfigurera två klienter istället för en
+- begränsa exporten till båda klienternas IP-adresser
+- läsa om systemd när monteringen förändras
 
 Playbooken kontrollerades med följande parametrar:
 
@@ -97,7 +118,7 @@ Gruppen verifierades med:
 
 Resultat: nfsshare:x:2000:
 
-Vid körningen av playbooken rapporterades changed=0
+Vid upprepad körning av playbooken rapporterades changed=0
 och failed=0, vilket visar att det önskade tillståndet
 redan var uppfyllt.
 

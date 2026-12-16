@@ -162,4 +162,13 @@ ChatGPT bistod även med kod- och konfigurationsförslag. I uppgift 4 användes 
 
 ChatGPT användes via chatt och inte som agent.
 
+När arbetet i stort sett var färdigt användes Claude Code för att granska det ur en ny synvinkel. Claude användes som agent, med tillgång till projektmappen, och dess insats var begränsad:
+
+- Läste dokumentation, kod och presentation och jämförde dem med uppgiftsinstruktionerna och lärarens kod.
+- Kontrollerade maskinernas tillstånd och körde mina playbooks i check mode, utan att ändra konfigurationen.
+- Gav förbättringsförslag, till exempel om en trasig bildlänk som jag själv rättade.
+- Skrev på min begäran två kortare stycken i uppgift 3 (källhänvisningen till lärarens playbook och förklaringen av `ansible_python_interpreter`) samt denna beskrivning.
+
+Claude skrev ingen kod eller konfiguration i projektet.
+
 Jag genomförde själv arbetet i terminalen, redigerade konfigurationsfilerna, genomförde testerna och hanterade versionshanteringen.

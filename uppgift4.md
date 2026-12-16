@@ -121,7 +121,7 @@ Finder med adressen:
 Autentisering genomfördes med användaren vagrant
 och samtliga befintliga filer blev synliga i Finder.
 
-![CorpIT i Finder](pics/smb_macos.png)
+![CorpIT i Finder](pics/smb_mac.png)
 
 ### 3.8 Funktionstest mellan macOS och Linux
 
@@ -266,7 +266,7 @@ Testet visade att playbooken kunde köras
 upprepade gånger utan att förändra en redan
 korrekt konfigurerad miljö.
 
-### 3.10.2 Beständighet
+#### 3.10.2 Beständighet
 
 Samtliga virtuella maskiner startades om med
 vagrant reload.
@@ -294,7 +294,7 @@ ansible-playbook -i inventory.ini samba.yml
 
 Ingen manuell konfiguration utfördes i de virtuella maskinerna. Det enda interaktiva konfigurationsmomentet var inmatningen av Sambaanvändarens lösenord.
 
-## 4.1 Resultat
+### 4.1 Resultat
 
 * Samtliga virtuella maskiner återskapades.
 * Båda playbooks kördes utan fel.
@@ -304,7 +304,7 @@ Ingen manuell konfiguration utfördes i de virtuella maskinerna. Det enda intera
 * Samtliga testfiler fick behörighet 0660 och gruppägarskap nfsshare.
 * SELinux kunde behållas i Enforcing-läge.
 
-## 4.2 Beständighet
+### 4.2 Beständighet
 
 Efter omstart verifierades att NFS och Samba var aktiva, att båda Linuxklienterna hade monterat den gemensamma katalogen och att samtliga testfiler, filbehörigheter och SELinux-kontexter fanns kvar.
 
