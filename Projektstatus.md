@@ -22,7 +22,7 @@
 | Konfigurera Samba | Klart |
 | Verifiera fildelning från Mac | Klart |
 | Granska dokumentation | Klart |
-| Slutföra presentation |  |
-| Spela in video |  |
-| Granska mot VG-kriterier |  |
-| Inlämning | |
+| Slutföra presentation | Klart |
+| Spela in video | Klart |
+| Granska mot VG-kriterier | Klart |
+| Inlämning | Snart Klart |

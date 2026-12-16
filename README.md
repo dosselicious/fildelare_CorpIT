@@ -172,3 +172,11 @@ När arbetet i stort sett var färdigt användes Claude Code för att granska de
 Claude skrev ingen kod eller konfiguration i projektet.
 
 Jag genomförde själv arbetet i terminalen, redigerade konfigurationsfilerna, genomförde testerna och hanterade versionshanteringen.
+
+![Videopresentation:]
+(https://youtu.be/-JWLwEM6Akk)
+
+Bonus:
+[Se Vagrant förstöras och sedan återskapas med Ansible...]
+(https://youtu.be/kQVwRyNNojw)
+
