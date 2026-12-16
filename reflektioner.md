@@ -122,3 +122,9 @@ Detta illustrerar en av de stora fördelarna med Infrastructure as Code. Konfigu
 En fungerande miljö är inte nödvändigtvis en reproducerbar miljö. Genom att testa återskapning från grunden kunde jag verifiera båda egenskaperna.
 
 Idempotenstest och återanslutning via MacOs gick bra.
+
+## Övrigt
+Jag tycker att arbetet, med AI som studiestöd och bollplank, gick smidigt.
+Det känns spontant som att jag haft en fördel som arbetar i macOS, eftersom det smidigt samarbetar med Linux.
+Terminalen och SSH fungerar på liknande sätt, och Ansible kunde köras direkt på datorn. 
+På Windows hade jag behövt gå via WSL.
