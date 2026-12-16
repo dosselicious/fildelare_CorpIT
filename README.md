@@ -173,10 +173,8 @@ Claude skrev ingen kod eller konfiguration i projektet.
 
 Jag genomförde själv arbetet i terminalen, redigerade konfigurationsfilerna, genomförde testerna och hanterade versionshanteringen.
 
-![Videopresentation:]
-(https://youtu.be/-JWLwEM6Akk)
+## Video
 
-Bonus:
-[Se Vagrant förstöras och sedan återskapas med Ansible...]
-(https://youtu.be/kQVwRyNNojw)
+- [Videopresentation](https://youtu.be/-JWLwEM6Akk)
+- Bonus: [Se Vagrant förstöras och sedan återskapas med Ansible...](https://youtu.be/kQVwRyNNojw)
 
